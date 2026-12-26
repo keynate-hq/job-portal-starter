@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jobs — Job Portal Starter</title>
+<meta name="description" content="A dependency-free, accessible job board starter.">
+<style>
+:root{--bg:#f7f9fc;--fg:#16212e;--muted:#5d6d7e;--accent:#0f766e;--card:#fff;--border:#dbe4ee}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55}
+header{background:#0b2e2a;color:#fff;padding:3rem 1rem}header div,main,footer{max-width:980px;margin:0 auto}main,footer{padding:1.5rem 1rem}
+h1{margin:.2em 0;font-size:clamp(2rem,5vw,3rem)}.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.75rem;margin:1rem 0}
+@media(max-width:700px){.tools{grid-template-columns:1fr}}
+input,select{padding:.7rem 1rem;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);width:100%}
+label{font-weight:600;font-size:.9rem}.job{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem;margin:1rem 0}
+.job h2{margin:.2rem 0}.muted{color:var(--muted)}.pill{display:inline-block;background:#e6f4f1;color:#0b4f4a;border-radius:999px;padding:.15rem .65rem;margin:.15rem;font-size:.82rem;font-weight:600}
+button,.apply{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;text-decoration:none;display:inline-block;font-weight:600}
+button.ghost{background:transparent;color:var(--accent)}footer{color:var(--muted)}
+</style></head><body>
+<header><div><p>JOB PORTAL STARTER</p><h1>Find work that fits your life</h1><p>Sample listings only — connect your API or ATS to publish real roles.</p></div></header>
+<main>
+<div class="tools">
+<div><label for="q">Search</label><input id="q" type="search" placeholder="Role, company, or skill"></div>
+<div><label for="loc">Location</label><select id="loc"><option>All locations</option></select></div>
+<div><label for="type">Type</label><select id="type"><option>All types</option></select></div>
+</div>
+<p id="count" class="muted" aria-live="polite"></p>
+<section id="list"></section>
+<article id="detail" hidden></article>
+</main><footer>Built with job-portal-starter. Saved jobs stay in your browser.</footer>
+<script>
+const JOBS=[
+{id:1,title:"Frontend Developer",company:"Example Studio",location:"Remote",type:"Full-time",salary:"₹8–14 LPA",tags:["HTML","CSS","JavaScript"],description:"Build accessible marketing pages and product interfaces with a small, friendly team.",applyUrl:"#"},
+{id:2,title:"Content Writer",company:"Northwind Media",location:"Delhi",type:"Full-time",salary:"₹5–8 LPA",tags:["Writing","SEO"],description:"Write clear explainers and guides for a general audience, working with editors.",applyUrl:"#"},
+{id:3,title:"Customer Support Specialist",company:"Helply",location:"Remote",type:"Contract",salary:"₹4–6 LPA",tags:["Support","Communication"],description:"Help customers over chat and email, and turn repeated questions into help articles.",applyUrl:"#"},
+{id:4,title:"Data Analyst",company:"Civic Labs",location:"Bengaluru",type:"Full-time",salary:"₹10–16 LPA",tags:["SQL","Python","Dashboards"],description:"Turn public datasets into dashboards that journalists and citizens can trust.",applyUrl:"#"},
+{id:5,title:"Part-time Designer",company:"Example Studio",location:"Mumbai",type:"Part-time",salary:"₹3–5 LPA",tags:["Figma","Branding"],description:"Design social creatives and landing pages two to three days a week.",applyUrl:"#"}];
+const $=id=>document.getElementById(id),saved=new Set(JSON.parse(localStorage.getItem("savedJobs")||"[]"));
+for(const v of [...new Set(JOBS.map(j=>j.location))])$("loc").add(new Option(v));
+for(const v of [...new Set(JOBS.map(j=>j.type))])$("type").add(new Option(v));
+function render(){$("detail").hidden=true;$("list").hidden=false;const q=$("q").value.toLowerCase();
+const items=JOBS.filter(j=>($("loc").value.startsWith("All")||j.location===$("loc").value)&&($("type").value.startsWith("All")||j.type===$("type").value)&&(j.title+j.company+j.tags.join(" ")).toLowerCase().includes(q));
+$("count").textContent=`${items.length} job(s) found`;
+$("list").innerHTML=items.length?items.map(j=>`<article class="job"><h2>${j.title}</h2><p class="muted">${j.company} · ${j.location} · ${j.type} · ${j.salary}</p><p>${j.tags.map(t=>`<span class="pill">${t}</span>`).join("")}</p><button data-view="${j.id}">View job</button> <button class="ghost" data-save="${j.id}" aria-pressed="${saved.has(j.id)}">${saved.has(j.id)?"Saved ✓":"Save job"}</button></article>`).join(""):"<p>No jobs match those filters yet.</p>";
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>view(+b.dataset.view));
+document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const id=+b.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);localStorage.setItem("savedJobs",JSON.stringify([...saved]));render()})}
+function view(id){const j=JOBS.find(x=>x.id===id);$("list").hidden=true;const d=$("detail");d.hidden=false;
+d.innerHTML=`<button class="ghost" id="back">← All jobs</button><article class="job"><h2>${j.title}</h2><p class="muted">${j.company} · ${j.location} · ${j.type} · ${j.salary}</p><p>${j.description}</p><h3>What you will do</h3><ul><li>Work with a small team and ship regularly.</li><li>Communicate clearly in writing.</li><li>Care about quality and accessibility.</li></ul><a class="apply" href="${j.applyUrl}">Apply now</a></article>`;
+$("back").onclick=render;window.scrollTo(0,0)}
+["q","loc","type"].forEach(id=>$(id).addEventListener("input",render));render();
+</script></body></html>
